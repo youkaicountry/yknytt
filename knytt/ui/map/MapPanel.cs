@@ -75,6 +75,7 @@ public class MapPanel : Control
 
     private Dictionary<KnyttPoint, Color> colors = new Dictionary<KnyttPoint, Color>();
     private Dictionary<KnyttPoint, bool> visible = new Dictionary<KnyttPoint, bool>();
+    private int areas_count, visited_count;
 
     public static void initScale() => SCALE = GDKnyttSettings.DetailedMap ? 12 : 16;
     
@@ -99,24 +100,30 @@ public class MapPanel : Control
         this.juni = juni;
         initScale();
         initSize();
+        HashSet<KnyttPoint> map_areas = new HashSet<KnyttPoint>();
 
         foreach (var area in world.Map.Values)
         {
             if (area == null) { continue; }
             var coord = area.Position;
             colors[coord] = areaColor(area);
-            if (area.ExtraData == null) { continue; }
-
-            int? map_x = KnyttUtil.parseIniInt(area.ExtraData["MapX"]);
-            int? map_y = KnyttUtil.parseIniInt(area.ExtraData["MapY"]);
-            if (map_x != null || map_y != null)
+            if (area.ExtraData != null)
             {
-                area.Spoofing = new KnyttPoint(map_x ?? coord.x, map_y ?? coord.y);
-            }
+                int? map_x = KnyttUtil.parseIniInt(area.ExtraData["MapX"]);
+                int? map_y = KnyttUtil.parseIniInt(area.ExtraData["MapY"]);
+                if (map_x != null || map_y != null)
+                {
+                    area.Spoofing = new KnyttPoint(map_x ?? coord.x, map_y ?? coord.y);
+                }
 
-            var shown = areaVisible(area);
-            if (shown != null) { visible[coord] = shown.Value; }
+                var shown = areaVisible(area);
+                if (shown != null) { visible[coord] = shown.Value; }
+            }
+            visited_count += juni.Powers.isVisited(area) && !map_areas.Contains(area.MapPosition) ? 1 : 0;
+            map_areas.Add(area.MapPosition);
         }
+        areas_count = map_areas.Count;
+        juni.Powers.VisitedAreasCount = visited_count;
     }
 
     // A screen's colour on the map, and whether World.ini shows or hides it (null: as usual). The editor uses these too
@@ -204,6 +211,7 @@ public class MapPanel : Control
 
             juni.GDArea?.Objects?.checkCollectables(juni.Powers);
             setMarkButtonText(juni.Powers.hasMark(juni.GDArea.Area.Position, JuniValues.Collectable.User));
+            GetNode<Label>("../AreasCountLabel").Text = $"{juni.Powers.VisitedAreasCount} / {areas_count}";
             last_drag_distance = 0;
             Update();
         }

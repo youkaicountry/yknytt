@@ -1,7 +1,8 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene load_steps=10 format=2]
 
 [ext_resource path="res://knytt/ui/map/MapPanel.cs" type="Script" id=1]
 [ext_resource path="res://knytt/ui/styles/GDKnyttButtonNormalStyle.tres" type="StyleBox" id=2]
+[ext_resource path="res://knytt/ui/stats/StatLabel.tscn" type="PackedScene" id=3]
 [ext_resource path="res://knytt/ui/GDKnyttButton.tscn" type="PackedScene" id=5]
 
 [sub_resource type="StyleBoxFlat" id=1]
@@ -136,6 +137,36 @@ text = "M+"
 anims/RESET = SubResource( 3 )
 anims/close = SubResource( 4 )
 anims/open = SubResource( 5 )
+
+[node name="AreasTitleLabel" parent="." instance=ExtResource( 3 )]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+margin_left = -249.0
+margin_top = -230.0
+margin_right = -116.0
+margin_bottom = -187.0
+grow_horizontal = 2
+size_flags_horizontal = 3
+text = "Visited Areas:"
+align = 0
+
+[node name="AreasCountLabel" parent="." instance=ExtResource( 3 )]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+margin_left = -249.0
+margin_top = -240.0
+margin_right = -116.0
+margin_bottom = -200.0
+grow_horizontal = 2
+rect_min_size = Vector2( 0, 40 )
+size_flags_horizontal = 3
+text = "12 / 168"
+align = 0
+valign = 2
 
 [connection signal="pressed" from="CloseButton" to="MapPanel" method="ShowMap" binds= [ false ]]
 [connection signal="pressed" from="ExpandButton" to="MapPanel" method="scale" binds= [ 1.111 ]]

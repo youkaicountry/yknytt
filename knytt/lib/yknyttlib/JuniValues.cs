@@ -42,6 +42,7 @@ namespace YKnyttLib
         public bool[] Collectables { get; private set; }
         public int CoinsSpent { get; set; }
         public BitArray VisitedAreas { get; private set; }
+        public int VisitedAreasCount { get; set; }
         public Dictionary<KnyttPoint, string> Marked { get; private set; }
         public string Attachment { get; set; }
         public string Character { get; set; }
@@ -117,6 +118,7 @@ namespace YKnyttLib
                 HardestPlace = failed.HardestPlace;
                 current_time_start = failed.current_time_start;
                 TotalTime = failed.TotalTime;
+                VisitedAreasCount = failed.VisitedAreasCount;
             }
         }
 
@@ -148,10 +150,16 @@ namespace YKnyttLib
         public void setVisited(KnyttArea area)
         {
             if (area.World.getMapLength() > VISITED_LIMIT) { return; }
+            if (area.Empty) { return; }
             if (area.MapPosition.x < area.World.MinBounds.x || area.MapPosition.x > area.World.MaxBounds.x ||
                 area.MapPosition.y < area.World.MinBounds.y || area.MapPosition.y > area.World.MaxBounds.y) { return; }
-            if (VisitedAreas == null || VisitedAreas.Length < area.World.getMapLength()) { VisitedAreas = new BitArray(area.World.getMapLength(), false); }
-            VisitedAreas.Set(area.World.getMapIndex(area.MapPosition), true);
+            if (VisitedAreas == null || VisitedAreas.Length < area.World.getMapLength())
+            {
+                VisitedAreas = new BitArray(area.World.getMapLength(), false);
+            }
+            int map_index = area.World.getMapIndex(area.MapPosition);
+            VisitedAreasCount += VisitedAreas.Get(map_index) ? 0 : 1;
+            VisitedAreas.Set(map_index, true);
         }
 
         public bool isVisited(KnyttArea area)
