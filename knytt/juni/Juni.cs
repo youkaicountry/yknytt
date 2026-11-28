@@ -17,6 +17,7 @@ public class Juni : KinematicBody2D
     GRAVITY = 1125f,                            // Gravity exerted on Juni
     LOW_JUMP_HOLD_POWER = 125f,                 // Y Force exerted while holding jump (125 in original)
     HIGH_JUMP_HOLD_POWER = 550f,                // Y Force exerted while holding jump when Juni has high jump power (550 in original)
+    LOW_JUMP_EXTRA_GRAVITY = 60f,               // Y Force added to gravity when Juni has no high jump power (not from the original)
     DOUBLE_JUMP_BUMP_PX = -2f,                  // Extra pixels for double jump (was obtained empirically)
     JUST_CLIMBED_TIME = .085f,                  // Time for horizontal movement after climbing
     FREE_JUMP_TIME = .102f,                     // Amount of time after leaving a wall that Juni gets a "free" jump (4 in original + 1 extra frame)
@@ -24,7 +25,6 @@ public class Juni : KinematicBody2D
     MAX_SPEED_RUN = 175f,                       // Max speed while running
     MAX_X_SPEED_UMBRELLA = 130f,                // Maximum X speed when Juni has the umbrella deployed
     PULL_OVER_FORCE_X = 80f,                    // X Force guranteed when reaching the top of a climb
-    PULL_OVER_SPEED_Y = -125f,                  // Y Speed set when reaching the top of a climb
     SLOPE_MAX_ANGLE = 1.11f,                    // The Maximum angle a floor can be before becoming a wall (in original 2-pixel obstacle is a bump, 3-4-pixel obstacle is a stopper, 5-pixel obstacle is a wall)
     UPDRAFT_FORCE = .116f,                      // The base updraft force exerted (.111 in original)
     UPDRAFT_FORCE_HOLD = .4f,                   // The updraft force exterted when holding jump
@@ -52,7 +52,6 @@ public class Juni : KinematicBody2D
     SWIM_MAX_SPEED_RUN = 100f,
     SWIM_LOW_JUMP_HOLD_POWER = 950f,
     SWIM_HIGH_JUMP_HOLD_POWER = 1025f,
-    SWIM_PULL_OVER_SPEED_Y = -100f,
     SWIM_MAX_X_SPEED_UMBRELLA = 55f,
     SWIM_TERM_VEL = 100f,
     SWIM_TERM_VEL_UMB = 22.9f,
@@ -503,25 +502,17 @@ public class Juni : KinematicBody2D
         // Pull-over-edge
         if (JustClimbed)
         {
-            if (_just_climbed == JUST_CLIMBED_TIME)
+            if (_just_climbed == JUST_CLIMBED_TIME && velocity.y < 0 && Checkers.Bump)
             {
-                climbed_with_pull_over = velocity.y < 0;
-                if (climbed_with_pull_over)
-                {
-                    if (Checkers.Bump)
-                    {
-                        velocity.y = 0;
-                    }
-                    else
-                    {
-                        velocity.y = Mathf.Max(Swim ? SWIM_PULL_OVER_SPEED_Y : PULL_OVER_SPEED_Y, velocity.y);
-                    }
-                }
+                velocity.y = 0;
+                climbed_with_pull_over = true;
             }
+            
             if (climbed_with_pull_over && juniInput.UpHeld)
             {
                 velocity.x = FacingRight ? Mathf.Max(velocity.x, PULL_OVER_FORCE_X) : Mathf.Min(velocity.x, -PULL_OVER_FORCE_X);
             }
+            
             _just_climbed -= delta;
             if (_can_free_jump <= 0f) { JustClimbed = false; }
         }
@@ -611,6 +602,10 @@ public class Juni : KinematicBody2D
                     (Swim ? SWIM_HIGH_JUMP_HOLD_POWER : HIGH_JUMP_HOLD_POWER) :
                     (Swim ? SWIM_LOW_JUMP_HOLD_POWER : LOW_JUMP_HOLD_POWER);
                 velocity.y -= jump_hold * delta;
+            }
+            else if (!Powers.getPower(PowerNames.HighJump))
+            {
+                velocity.y += LOW_JUMP_EXTRA_GRAVITY * delta;
             }
         }
     }

@@ -156,7 +156,7 @@ public class ClimbState : JuniState
             juni.executeJump(check_stow: false);
         }
 
-        if (!juni.CanClimb &&!juni.CanJump) { juni.velocity.y = 0; } // don't preserve climb speed if nojump
+        if (!juni.CanClimb && !juni.CanJump && !juni.Checkers.Bump) { juni.velocity.y = 0; } // don't preserve climb speed if nojump
     }
 
     public override void onExit()

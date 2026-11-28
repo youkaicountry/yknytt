@@ -101,6 +101,7 @@ collision_layer = 0
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Area2D"]
 position = Vector2( 12.5, 72 )
 polygon = PoolVector2Array( -11, -1.8, -6, -2, 7, -2, 12, -1.8, 12, 0, -11, 0 )
+disabled = true
 
 [node name="GhostMod" parent="." instance=ExtResource( 1 )]
 flickering = false

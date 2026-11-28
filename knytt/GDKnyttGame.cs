@@ -488,7 +488,7 @@ public class GDKnyttGame : Node2D
 
     public void loadFonts()
     {
-        SignFont = loadFont("font", 7, 13);
+        SignFont = loadFont("font", 7, 13) ?? loadFont("sign", 7, 13);
         var title_font = loadFont("title", 13, 24);
         if (title_font != null)
         {
