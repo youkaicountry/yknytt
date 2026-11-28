@@ -20,6 +20,12 @@ public class SlotButton : GDKnyttButton
         set { GetNode<TextureRect>("EraseArrow").Visible = value; }
     }
 
+    public bool CopyActive
+    {
+        get { return GetNode<TextureRect>("CopyArrow").Visible; }
+        set { GetNode<TextureRect>("CopyArrow").Visible = value; }
+    }
+
     public bool StartLoadActive
     {
         get { return GetNode<TextureRect>("StartLoadArrow").Visible; }
@@ -55,6 +61,8 @@ public class SlotButton : GDKnyttButton
     }
 
     public string FullFilename => $"{BaseFile} {slot}.ini"; 
+    public byte[] FileToCopy { get; set; }
+    public bool IsCurrent { get; set; }
 
     public override void _Ready()
     {
@@ -70,7 +78,7 @@ public class SlotButton : GDKnyttButton
         if (f.IsOpen()) { setupLoadMode(); }
         else { setupNewMode(); }
         f.Close();
-
+        GetNode<Control>("GreenLayer").Modulate = IsCurrent ? new Color(0, 0, 0) : new Color(1, 1, 1);
     }
 
     private void setupNewMode()
@@ -92,6 +100,7 @@ public class SlotButton : GDKnyttButton
         ConfirmActive = false;
         EraseActive = false;
         StartLoadActive = false;
+        CopyActive = false;
     }
 
     public void _on_SlotButton_pressed()
@@ -100,6 +109,7 @@ public class SlotButton : GDKnyttButton
         GetNode<InfoScreen>("../..").closeOtherSlots(this.slot);
         StartLoadActive = true;
         if (!NewMode) { EraseActive = true; }
+        else if (FileToCopy != null) { CopyActive = true; }
     }
 
     public void _on_EraseButton_pressed()
@@ -115,6 +125,16 @@ public class SlotButton : GDKnyttButton
         dir.Remove(FullFilename);
         checkSlot();
         GrabFocus();
+    }
+
+    private void _on_CopyButton_pressed()
+    {
+        ClickPlayer.Play();
+        var f = new File();
+        f.Open(FullFilename, File.ModeFlags.Write);
+        f.StoreBuffer(FileToCopy);
+        f.Close();
+        EmitSignal(nameof(StartGame), false, FullFilename, slot);
     }
 
     public void _on_StartLoadButton_pressed()

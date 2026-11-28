@@ -38,6 +38,18 @@ margin_bottom = 120.0
 expand = true
 stretch_mode = 1
 
+[node name="HintLabel" parent="InfoRect" instance=ExtResource( 8 )]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+margin_left = -80.0
+margin_top = -24.0
+grow_horizontal = 2
+rect_min_size = Vector2( 0, 0 )
+size_flags_horizontal = 3
+text = ""
+
 [node name="BackButton" parent="InfoRect" instance=ExtResource( 2 )]
 unique_name_in_owner = true
 anchor_left = 1.0
@@ -71,7 +83,6 @@ margin_top = 94.0
 margin_right = 70.0
 margin_bottom = 129.0
 hint = ""
-slot = 1
 
 [node name="Slot2Button" parent="InfoRect" instance=ExtResource( 4 )]
 anchor_right = 0.0
@@ -101,16 +112,6 @@ margin_left = -310.0
 margin_top = 10.0
 margin_right = -160.0
 margin_bottom = 195.0
-
-[node name="HintLabel" parent="InfoRect" instance=ExtResource( 8 )]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-margin_top = -24.0
-grow_horizontal = 2
-size_flags_horizontal = 3
-text = ""
 
 [node name="CWLabel" parent="InfoRect" instance=ExtResource( 8 )]
 visible = false

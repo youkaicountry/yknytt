@@ -7,13 +7,13 @@
 [ext_resource path="res://knytt/ui/img/button_red.png" type="Texture" id=5]
 [ext_resource path="res://knytt/ui/img/button_green.png" type="Texture" id=6]
 
-
 [node name="SlotButton" instance=ExtResource( 1 )]
 margin_right = 45.0
 margin_bottom = 21.08
 rect_min_size = Vector2( 60, 0 )
 text = "Slot"
 script = ExtResource( 3 )
+slot = 1
 
 [node name="GreenLayer" type="NinePatchRect" parent="." index="0"]
 visible = false
@@ -92,9 +92,28 @@ patch_margin_top = 1
 patch_margin_right = 1
 patch_margin_bottom = 1
 
+[node name="CopyArrow" type="TextureRect" parent="." index="4"]
+visible = false
+margin_left = 79.067
+margin_top = 18.0
+margin_right = 102.067
+margin_bottom = 45.0
+texture = ExtResource( 4 )
+
+[node name="CopyButton" parent="CopyArrow" index="0" instance=ExtResource( 1 )]
+margin_left = 20.961
+margin_top = 17.0
+margin_right = 80.386
+margin_bottom = 50.434
+rect_min_size = Vector2( 140, 0 )
+text = "Copy and Continue Here"
+hint = ""
+
 [connection signal="pressed" from="." to="." method="_on_SlotButton_pressed"]
 [connection signal="ShowHint" from="StartLoadArrow/StartLoadButton" to="." method="_on_Button_ShowHint"]
 [connection signal="pressed" from="StartLoadArrow/StartLoadButton" to="." method="_on_StartLoadButton_pressed"]
 [connection signal="ShowHint" from="EraseArrow/EraseButton" to="." method="_on_Button_ShowHint"]
 [connection signal="pressed" from="EraseArrow/EraseButton" to="." method="_on_EraseButton_pressed"]
 [connection signal="pressed" from="ConfirmArrow/ConfirmButton" to="." method="_on_ConfirmButton_pressed"]
+[connection signal="ShowHint" from="CopyArrow/CopyButton" to="." method="_on_Button_ShowHint"]
+[connection signal="pressed" from="CopyArrow/CopyButton" to="." method="_on_CopyButton_pressed"]

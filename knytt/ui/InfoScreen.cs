@@ -93,6 +93,20 @@ public class InfoScreen : BasicScreen
         }
 
         GetNode<Button>("%EditButton").Visible = !in_game && LevelEditor.Available;
+        hint_label.MarginLeft = !in_game && LevelEditor.Available ? -80 : 0;
+        
+        if (KWorld.CurrentSave != null)
+        {
+            GetNode<SlotButton>($"InfoRect/Slot{KWorld.CurrentSave.Slot}Button").IsCurrent = true;
+            var save_file = GDKnyttSettings.Saves.PlusFile(KWorld.CurrentSave.SaveFileName);
+            if (new File().FileExists(save_file))
+            {
+                GetNode<SlotButton>("InfoRect/Slot1Button").FileToCopy =
+                GetNode<SlotButton>("InfoRect/Slot2Button").FileToCopy =
+                GetNode<SlotButton>("InfoRect/Slot3Button").FileToCopy =
+                    GDKnyttAssetManager.loadFile(save_file);
+            }
+        }
 
         Texture info = (KWorld.worldFileExists("Info+.png") ? KWorld.getWorldTexture("Info+.png") :
                         KWorld.worldFileExists("Info.png") ? KWorld.getWorldTexture("Info.png") : null) as Texture;
