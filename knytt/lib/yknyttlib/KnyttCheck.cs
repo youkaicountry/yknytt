@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using IniParser.Model;
 
 namespace YKnyttLib
 {
@@ -33,21 +34,61 @@ namespace YKnyttLib
     {
         public const int GRADIENT_HEIGHT = 240, TILESET_WIDTH = 384, TILESET_HEIGHT = 192;
 
-        // What a screen uses. Tileset A is KnyttArea.TilesetB: it holds tiles 0-127
+        // KS+ levels are Format 4; original KS ones 2, or no Format at all
+        public const int PLUS_FORMAT = 4, ORIGINAL_FORMAT = 2;
+
+        // First object of each bank that needs KS+
+        private static readonly Dictionary<int, int> PLUS_OBJECTS = new Dictionary<int, int>()
+        {
+            [0] = 32, [1] = 25, [6] = 14, [7] = 17, [15] = 31, [16] = 17, [19] = 1, [254] = 1, [255] = 100
+        };
+
+        // World.ini keys only KS+ reads, with what the World tab calls them
+        private static readonly (string key, string name)[] PLUS_KEYS =
+            { ("AmbiFade(A)", "Slow A"), ("AmbiFade(B)", "Slow B"), ("HoloLimit", "Holo limit") };
+
+        public static bool isPlus(KnyttWorldInfo info) => info.Format >= PLUS_FORMAT;
+
+        public static bool needsPlus(KnyttPoint id) => id.y != 0 && PLUS_OBJECTS.TryGetValue(id.x, out int first) && id.y >= first;
+
+        // What a screen uses. Tileset A is KnyttArea.TilesetB: it holds tiles 0-127. Objects: each one once
         public struct Screen
         {
             public KnyttPoint Position;
             public int Song, AmbianceA, AmbianceB, Background, TilesetA, TilesetB;
+            public List<KnyttPoint> Objects;
 
             public static Screen of(KnyttArea area) => new Screen
             {
                 Position = area.Position, Song = area.Song, AmbianceA = area.AtmosphereA, AmbianceB = area.AtmosphereB,
-                Background = area.Background, TilesetA = area.TilesetB, TilesetB = area.TilesetA
+                Background = area.Background, TilesetA = area.TilesetB, TilesetB = area.TilesetA, Objects = objects(area)
             };
         }
 
-        // One screen's problems. 0 is no music or ambiance; tilesets and backgrounds start at 0
-        public static List<string> screen(Screen s, KnyttFiles files)
+        public static List<KnyttPoint> objects(KnyttArea area)
+        {
+            var found = new List<KnyttPoint>();
+            if (area.ObjectLayers == null) { return found; }
+            foreach (var layer in area.ObjectLayers)
+            {
+                for (int y = 0; y < KnyttArea.AREA_HEIGHT; y++)
+                {
+                    for (int x = 0; x < KnyttArea.AREA_WIDTH; x++)
+                    {
+                        var id = layer.getObjectID(x, y);
+                        if (id.y != 0 && !found.Contains(id)) { found.Add(id); }
+                    }
+                }
+            }
+            return found;
+        }
+
+        // KS+ objects on a screen of an original KS level, each once
+        public static IEnumerable<KnyttPoint> plusObjects(Screen s) => (s.Objects ?? new List<KnyttPoint>()).Where(needsPlus).Distinct();
+
+        // One screen's problems. 0 is no music or ambiance; tilesets and backgrounds start at 0.
+        // plus: the level is KS+, so its objects are fine
+        public static List<string> screen(Screen s, KnyttFiles files, bool plus = true)
         {
             var problems = new List<string>();
             if (s.Song != 0 && !found($"Music/Song{s.Song}.ogg", files)) { problems.Add($"Music {s.Song} not found"); }
@@ -63,11 +104,13 @@ namespace YKnyttLib
                                        (w, h) => $"is {w}x{h}, tilesets are {TILESET_WIDTH}x{TILESET_HEIGHT}");
                 if (tileset != null) { problems.Add($"Tileset {letter} {num} {tileset}"); }
             }
+            if (!plus) { problems.AddRange(plusObjects(s).Select(id => $"Object {id.x}:{id.y} needs KS+")); }
             return problems;
         }
 
-        // The level's own problems. file_name: its file or folder without .knytt.bin, null when it has none yet
-        public static List<KnyttProblem> level(KnyttWorldInfo info, string file_name)
+        // The level's own problems. file_name: its file or folder without .knytt.bin, null when it has none yet.
+        // world: its [World] section, for the KS+ options an original KS level can't have
+        public static List<KnyttProblem> level(KnyttWorldInfo info, string file_name, KeyDataCollection world = null)
         {
             var problems = new List<KnyttProblem>();
             string name = $"{info.Author} - {info.Name}";
@@ -75,22 +118,28 @@ namespace YKnyttLib
             if (info.Categories.Count == 0) { problems.Add(new KnyttProblem("No category", "Category A")); }
             if (info.Difficulties.Count == 0) { problems.Add(new KnyttProblem("No difficulty", "Difficulty A")); }
             if (string.IsNullOrWhiteSpace(info.Size)) { problems.Add(new KnyttProblem("No size", "Size")); }
+            if (!isPlus(info) && world != null)
+            {
+                problems.AddRange(PLUS_KEYS.Where(k => !string.IsNullOrWhiteSpace(world[k.key]))
+                                           .Select(k => new KnyttProblem($"{k.name} needs KS+", k.key)));
+            }
             return problems;
         }
 
         // Everything: the level's own first, then each screen problem with the screens it's on, most screens first
-        public static List<KnyttProblem> all(KnyttWorldInfo info, string file_name, IEnumerable<Screen> screens, KnyttFiles files)
+        public static List<KnyttProblem> all(KnyttWorldInfo info, string file_name, IEnumerable<Screen> screens, KnyttFiles files,
+                                             KeyDataCollection world = null)
         {
             var found = new Dictionary<string, KnyttProblem>();
             foreach (var s in screens.OrderBy(s => s.Position.y).ThenBy(s => s.Position.x))
             {
-                foreach (string text in screen(s, files))
+                foreach (string text in screen(s, files, isPlus(info)))
                 {
                     if (!found.ContainsKey(text)) { found[text] = new KnyttProblem(text); }
                     found[text].Screens.Add(s.Position);
                 }
             }
-            return level(info, file_name).Concat(found.Values.OrderByDescending(p => p.Screens.Count)).ToList();
+            return level(info, file_name, world).Concat(found.Values.OrderByDescending(p => p.Screens.Count)).ToList();
         }
 
         // The screen after here that has a problem, in reading order and round again; null when only here has it

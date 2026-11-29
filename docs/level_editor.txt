@@ -107,7 +107,7 @@ Script panel (Script > at the right of the menu bar):
   Shift, Trig: A-C, every key
   Misc: tint, tint clear, tint ink, attach, overlay; shown on the map, shown as, map colour
   Cut: this screen's win scene; any cutscene's music and fade colour; song loops
-  World: name, author, description, size, no map, difficulties, categories, character, Juni's clothes and skin,
+  World: name, author, description, size, no map, difficulties, categories, format, character, Juni's clothes and skin,
     sign/title/subtitle fonts, power and coin images, artifact images; KS+'s AmbiFade(A/B)=Slow and HoloLimit=True
     (YKnytt's game reads neither yet)
   CO: custom objects in bank 255 and 254: image, frame size, offset, the stock object it acts like, animation
@@ -190,6 +190,7 @@ Checking (covers what KS+ checks; KnyttCheck in yknyttlib, WorldFiles in the edi
   a level background that isn't 240 tall, a level tileset that isn't 384 wide and at least 192 tall (the game's own
   images are always right; YKnytt's stock tilesets are 384x202). Shown under the screen, amber; click for the list
 - The level: its file isn't "Author - Name" (bundled res:// levels are skipped), no category, difficulty or size
+- Original KS levels: each KS+ object ("Object 0:38 needs KS+", by screen) and each KS+ option (Slow A/B, Holo limit)
 - Test > Check the level lists everything; a save does too when there's something. Click a line: a screen problem
   goes to the next screen with it after this one (the list says when this one has it too), a level one opens
   its World field. KS+'s "fully transparent tiles" check
@@ -225,7 +226,9 @@ KS+Source.zip, plus clicking it under Wine):
   ours has none (warps aren't objects)
 - Saving warnings done (2026-11-23), see Checking. KS+ shows a screen's problems when it loads and the folder and
   tag checks on save; ours does both, and lists the whole level in one place
-- Missing, format: switching a level between KS+ and original KS, which hides KS+ objects for original levels
+- Format done (2026-11-25): World tab Format, KS+ (4) or Original KS (2; no Format means 2). KS+ hides an original
+  level's KS+ objects; ours keeps them, with a red wash and frame on the screen, a red "Needs KS+" in the palette
+  and object tooltips, and a check line each. Switching says how many screens have them
 - Smaller differences: KS+ music and ambiance preview while held (right-click toggles), ours toggle on click. KS+ tests
   by clicking TEST LEVEL then a cell, ours F5 from the start and F6 from a cell. Test powers are icons in KS+, a
   dialog here

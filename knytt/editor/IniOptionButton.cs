@@ -1,7 +1,7 @@
 using Godot;
 
 // The items are the values, the first one is not set. A value that isn't listed shows in one extra item.
-// Values, when given, are what the items stand for: Floor is 1
+// Values, when given, are what the items stand for: Floor is 1. Default: what a missing key means
 public class IniOptionButton : OptionButton, IIniField
 {
     [Signal] public delegate void Edited();
@@ -10,6 +10,7 @@ public class IniOptionButton : OptionButton, IIniField
     [Export] public string Section { get; set; } = "";
     [Export] public string Key { get; set; } = "";
     [Export] public string[] Values { get; set; } = new string[0];
+    [Export] public string Default { get; set; } = "";
 
     private int extra = -1;
 
@@ -18,6 +19,7 @@ public class IniOptionButton : OptionButton, IIniField
         get => Selected < Values.Length ? Values[Selected] : GetItemText(Selected);
         set
         {
+            if (value == "") { value = Default; }
             for (int i = 0; i < GetItemCount(); i++)
             {
                 string item = i < Values.Length ? Values[i] : GetItemText(i);

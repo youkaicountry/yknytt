@@ -26,6 +26,9 @@ public class ScreenView : Control
     // KS+'s guides: a darker row and column through the cell under the mouse, with light edges
     private static readonly Color GUIDE_SHADE = new Color(0, 0, 0, 35 / 255f);
     private static readonly Color GUIDE_EDGE = new Color(1, 1, 1, 35 / 255f);
+    // KS+ objects in an original KS level, which KS won't show: the object palette's red
+    private static readonly Color PLUS_WASH = new Color(0.9f, 0.15f, 0.15f, 0.3f);
+    private static readonly Color PLUS_FRAME = new Color(0.95f, 0.2f, 0.2f);
     private const float FADED_LAYER = 0.35f;
     private const int TOUCH = -1;
     private const ulong LONG_PRESS_MS = 500;
@@ -38,6 +41,7 @@ public class ScreenView : Control
     public bool Guides { get; set; }
     public Color BorderColor { get; set; } = Color.Color8(102, 102, 102);
     public bool Placing { get; set; }
+    public bool MarkPlus { get; set; }
     public bool[] LayerShown { get; } = new bool[] { true, true, true, true, true, true, true, true };
 
     private KnyttWorld world;
@@ -138,6 +142,7 @@ public class ScreenView : Control
         var area = world.getArea(coords);
         if (area == null || area.Empty) { painter.drawGradient(this, background, Offset); }
         else { painter.drawArea(this, area, Offset, layer => layerAlpha(layer, neighbour: false)); }
+        if (MarkPlus && area != null && !area.Empty) { drawPlusObjects(area); }
 
         if (coords.Equals(start_area))
         {
@@ -153,6 +158,24 @@ public class ScreenView : Control
         {
             var cell = hovered_cell.Value;
             painter.drawStamp(this, stamp, stamp_objects, stamp_tileset_a, stamp_tileset_b, new KnyttPoint((int)cell.x, (int)cell.y), Offset + cell * TILE, STAMP_COLOR);
+        }
+    }
+
+    private void drawPlusObjects(KnyttArea area)
+    {
+        for (int layer = 0; layer < KnyttArea.AREA_SPRITE_LAYERS; layer++)
+        {
+            if (layerAlpha(KnyttArea.AREA_TILE_LAYERS + layer, neighbour: false) == 0) { continue; }
+            for (int y = 0; y < KnyttArea.AREA_HEIGHT; y++)
+            {
+                for (int x = 0; x < KnyttArea.AREA_WIDTH; x++)
+                {
+                    if (!KnyttCheck.needsPlus(area.ObjectLayers[layer].getObjectID(x, y))) { continue; }
+                    var cell = new Rect2(Offset + new Vector2(x, y) * TILE, TILE);
+                    DrawRect(cell, PLUS_WASH);
+                    drawFrame(cell, PLUS_FRAME);
+                }
+            }
         }
     }
 

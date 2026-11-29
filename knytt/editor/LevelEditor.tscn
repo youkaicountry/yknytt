@@ -2616,6 +2616,20 @@ selected = 0
 script = ExtResource( 15 )
 Key = "Category B"
 
+[node name="FormatLabel" type="Label" parent="Script/Forms/World/Scroll/Pad/Rows/Fields"]
+text = "Format"
+
+[node name="Format" type="OptionButton" parent="Script/Forms/World/Scroll/Pad/Rows/Fields"]
+hint_tooltip = "KS+: needs Knytt Stories Plus
+Original KS: plays in both, and its KS+ objects and options are marked red"
+size_flags_horizontal = 3
+items = [ "KS+", null, false, 0, null, "Original KS", null, false, 1, null ]
+selected = 0
+Default = "2"
+script = ExtResource( 15 )
+Key = "Format"
+Values = PoolStringArray( "4", "2" )
+
 [node name="JuniHeading" type="HBoxContainer" parent="Script/Forms/World/Scroll/Pad/Rows"]
 custom_constants/separation = 6
 

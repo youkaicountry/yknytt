@@ -156,6 +156,8 @@ public class LevelEditor : Control
     // The level's problems: where its files are, and the last check
     private AcceptDialog check_dialog;
     private WorldFiles files;
+    // Whether the level was KS+ when last looked at, null on load
+    private bool? plus_level;
     private List<KnyttProblem> problems = new List<KnyttProblem>();
 
     public static bool Available => OS.GetName() != "Unix";
@@ -250,6 +252,8 @@ public class LevelEditor : Control
         assets = new EditorAssets(world);
         files = new WorldFiles(world);
         catalog = new ObjectCatalog(world);
+        plus_level = null;
+        showFormat();
         palette.init(assets, catalog);
         test_dialog.init(world);
 
@@ -409,7 +413,25 @@ public class LevelEditor : Control
         showChanged();
         showMapColor();
         showJuni();
+        showFormat();
         screen_view.Update();
+    }
+
+    // An original KS level marks its KS+ objects red. Switching says how many screens have them
+    private void showFormat()
+    {
+        bool plus = KnyttCheck.isPlus(world.Info);
+        screen_view.MarkPlus = !plus;
+        if (plus_level != null && plus_level != plus)
+        {
+            int screens = plus ? 0 : world.Map.Values.Count(a => !a.Empty && KnyttCheck.plusObjects(KnyttCheck.Screen.of(a)).Any());
+            showStatus(plus ? "KS+ level" : screens == 0 ? "Original KS, no KS+ objects" :
+                       $"Original KS: KS+ objects (red) on {screens} {(screens == 1 ? "screen" : "screens")}");
+        }
+        bool switched = plus_level != null && plus_level != plus;
+        plus_level = plus;
+        // The picked object's KS+ note says what the format means
+        if (switched) { selectObject(selected_bank, selected_object); }
     }
 
     // Juni the way the level dresses her, at the start and as the brush. A custom character isn't recoloured, as in the game
@@ -531,6 +553,7 @@ public class LevelEditor : Control
         preview.Texture = selected_object == 0 ? null : assets.getObject(id);
         preview.HintTooltip = $"{catalog.title(id)}\n{(details == "" ? "" : details + "\n")}Click: all objects. Wheel: next, back";
         GetNode<Control>("%PlusFrame").Visible = ObjectCatalog.isPlus(id);
+        GetNode<Control>("%PlusFrame/PlusLabel").HintTooltip = KnyttCheck.isPlus(world.Info) ? "Needs KS+" : "Needs KS+. This level is original KS, which won't show it";
         showBrush();
     }
 
@@ -761,6 +784,7 @@ public class LevelEditor : Control
         showStart();
         goTo(coords);
         showJuni();
+        showFormat();
         test_dialog.refresh();
     }
 
@@ -797,7 +821,7 @@ public class LevelEditor : Control
     {
         var button = GetNode<Button>("%ScreenProblems");
         var area = world.getArea(coords);
-        var found = area == null || area.Empty ? new List<string>() : KnyttCheck.screen(KnyttCheck.Screen.of(area), files);
+        var found = area == null || area.Empty ? new List<string>() : KnyttCheck.screen(KnyttCheck.Screen.of(area), files, KnyttCheck.isPlus(world.Info));
         button.Visible = found.Count > 0;
         if (found.Count == 0) { return; }
         string text = found.Count == 1 ? found[0] : $"{found[0]}, and {found.Count - 1} more";
@@ -817,7 +841,8 @@ public class LevelEditor : Control
     {
         string file = world.WorldDirectory.StartsWith("res://") ? null : world.WorldDirectory.GetFile();
         if (file != null && file.EndsWith(".knytt.bin")) { file = file.Substring(0, file.Length - ".knytt.bin".Length); }
-        problems = KnyttCheck.all(world.Info, file, world.Map.Values.Where(a => !a.Empty).Select(KnyttCheck.Screen.of), files);
+        problems = KnyttCheck.all(world.Info, file, world.Map.Values.Where(a => !a.Empty).Select(KnyttCheck.Screen.of), files,
+                                world.INIData["World"]);
     }
 
     // The last check as a list; each line goes where it is, a screen problem to its next screen after this one

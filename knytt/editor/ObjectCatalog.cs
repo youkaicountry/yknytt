@@ -15,12 +15,6 @@ public class ObjectCatalog
     private static SortedDictionary<int, string> bank_names;
     private static Dictionary<KnyttPoint, Entry> entries;
 
-    // First object of each bank that needs KS+
-    private static readonly Dictionary<int, int> PLUS_OBJECTS = new Dictionary<int, int>()
-    {
-        [0] = 32, [1] = 25, [6] = 14, [7] = 17, [15] = 31, [16] = 17, [19] = 1, [254] = 1, [255] = 100
-    };
-
     private readonly KnyttWorld world;
 
     public ObjectCatalog(KnyttWorld world)
@@ -59,7 +53,7 @@ public class ObjectCatalog
 
     public static bool isCustom(int bank) => bank == 254 || bank == 255;
 
-    public static bool isPlus(KnyttPoint id) => id.y != 0 && PLUS_OBJECTS.TryGetValue(id.x, out int first) && id.y >= first;
+    public static bool isPlus(KnyttPoint id) => KnyttCheck.needsPlus(id);
 
     public static KeyDataCollection customSection(KnyttWorld world, KnyttPoint id)
     {
@@ -91,7 +85,9 @@ public class ObjectCatalog
         string text = id.y == 0 ? "Clears the cell on the current layer." :
                       isCustom(id.x) ? customDetails(id) :
                       entries.TryGetValue(id, out var entry) ? entry.description : "Not in the game.";
-        return isPlus(id) ? (text == "" ? "" : text + "\n") + "Needs KS+." : text;
+        if (!isPlus(id)) { return text; }
+        string plus = KnyttCheck.isPlus(world.Info) ? "Needs KS+." : "Needs KS+. This level is original KS, which won't show it.";
+        return (text == "" ? "" : text + "\n") + plus;
     }
 
     private string customDetails(KnyttPoint id)
