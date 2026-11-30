@@ -3,7 +3,11 @@ using YUtil.Math;
 
 public class GDKnyttAmbiTrack : AudioStreamPlayer
 {
+    // Fade per second: 1.25 s between screens, or 5 s for KS+'s AmbiFade(A/B)=Slow
+    public const float NORMAL_FADE = .8f, SLOW_FADE = .2f;
+
     public int AmbiNum { get; set; }
+    public float FadeSpeed { get; set; } = NORMAL_FADE;
 
     float fade_i = 0f;
     float fade_target = 0f;
@@ -55,7 +59,7 @@ public class GDKnyttAmbiTrack : AudioStreamPlayer
     {
         if (!fading) { return; }
 
-        if (MathTools.MoveTowards(ref fade_i, fade_target, .8f * delta))
+        if (MathTools.MoveTowards(ref fade_i, fade_target, FadeSpeed * delta))
         {
             fading = false;
             if (fade_i == 0 && !muting)

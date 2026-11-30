@@ -17,6 +17,11 @@ namespace YKnyttLib
         public int Skin { get; }
         public string Character { get; }
 
+        // KS+: holograms only where object 0:48 is, and ambiance A or B fading slowly between screens
+        public bool HoloLimit { get; }
+        public bool SlowAmbianceA { get; }
+        public bool SlowAmbianceB { get; }
+
         public string Folder { get; set; }
         public int FileSize { get; set; }
         public int Score { get; set; }
@@ -36,6 +41,9 @@ namespace YKnyttLib
             this.Clothes = KnyttUtil.parseBGRString(world_data["Clothes"], -1);
             this.Skin = KnyttUtil.parseBGRString(world_data["Skin"], -1);
             this.Character = world_data["Character"];
+            this.HoloLimit = world_data["HoloLimit"]?.Trim().ToLower() == "true";
+            this.SlowAmbianceA = world_data["AmbiFade(A)"]?.Trim().ToLower() == "slow";
+            this.SlowAmbianceB = world_data["AmbiFade(B)"]?.Trim().ToLower() == "slow";
 
             parseMultiCategory(world_data, "Category", Categories, new string[] { "A", "B" });
             parseMultiCategory(world_data, "Difficulty", Difficulties, new string[] { "A", "B", "C" });

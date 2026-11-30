@@ -1649,6 +1649,35 @@ public class LevelEditor : Control
         showSignPreview();
         showBanner();
         showPickButtons();
+        showWarpLandings();
+    }
+
+    private static readonly (string dir, string name)[] WARPS = { ("U", "Up"), ("D", "Down"), ("L", "Left"), ("R", "Right"), ("", "Flag") };
+    private readonly Dictionary<string, KnyttPoint?> warp_landings = new Dictionary<string, KnyttPoint?>();
+
+    // The Warp form's Lands column: the screen each warp lands on, dimmed when it's empty. Click goes there
+    private void showWarpLandings()
+    {
+        var screen = scriptIni()[ScreenSection];
+        string flag = GetNode<IniForm>("%Forms/Warp").Letters[0];
+        foreach (var (dir, name) in WARPS)
+        {
+            string x = screen?[dir == "" ? $"FlagWarpX({flag})" : $"WarpX({dir})"];
+            string y = screen?[dir == "" ? $"FlagWarpY({flag})" : $"WarpY({dir})"];
+            var at = KnyttWarp.landing(coords, dir, x, y);
+            warp_landings[name] = at;
+            var button = GetNode<Button>($"%Warp{name}Lands");
+            bool there = at != null && world.getArea(at.Value) is KnyttArea area && !area.Empty;
+            button.Text = at == null ? "" : $"x{at.Value.x}y{at.Value.y}";
+            button.Disabled = at == null;
+            button.SelfModulate = at == null || there ? Colors.White : new Color(1, 1, 1, 0.45f);
+            button.HintTooltip = at == null ? "" : there ? "Click: go there" : "No screen there\nClick: go there";
+        }
+    }
+
+    private void _on_WarpLands_pressed(string name)
+    {
+        if (warp_landings.TryGetValue(name, out var at) && at != null) { goTo(at.Value); }
     }
 
     // The Sign form's page over the screen, where that sign is (mid-screen when it isn't there), the way the game shows
@@ -1669,7 +1698,7 @@ public class LevelEditor : Control
         if (text == null && number == 1 && sign(2) == null) { text = "[SILENCE]"; }
         if (text == null) { return; }
 
-        string font_file = ini["World"]?["Font"];
+        string font_file = ini["World"]?["Font"] ?? ini["World"]?["Sign"];
         if (font_file != sign_font_file)
         {
             sign_font_file = font_file;

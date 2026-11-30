@@ -11,6 +11,8 @@ namespace YKnyttLib
         bool game(string path);
         // A level image's width and height, null when it isn't a PNG
         (int width, int height)? size(string path);
+        // How many of a level tileset's tiles 1-127 are fully transparent
+        int clearTiles(string path);
     }
 
     // Something wrong with a level, and the screens it's on (none when it's the level's own)
@@ -103,6 +105,10 @@ namespace YKnyttLib
                 string tileset = image($"Tilesets/Tileset{num}.png", files, (w, h) => w == TILESET_WIDTH && h >= TILESET_HEIGHT,
                                        (w, h) => $"is {w}x{h}, tilesets are {TILESET_WIDTH}x{TILESET_HEIGHT}");
                 if (tileset != null) { problems.Add($"Tileset {letter} {num} {tileset}"); }
+                else if (files.level($"Tilesets/Tileset{num}.png") && files.clearTiles($"Tilesets/Tileset{num}.png") is int clear && clear > 0)
+                {
+                    problems.Add($"Tileset {letter} {num} has {clear} fully transparent {(clear == 1 ? "tile" : "tiles")}");
+                }
             }
             if (!plus) { problems.AddRange(plusObjects(s).Select(id => $"Object {id.x}:{id.y} needs KS+")); }
             return problems;
@@ -149,6 +155,25 @@ namespace YKnyttLib
             if (others.Count == 0) { return null; }
             bool after(KnyttPoint s) => s.y > here.y || (s.y == here.y && s.x > here.x);
             return others.Where(after).Cast<KnyttPoint?>().FirstOrDefault() ?? others[0];
+        }
+
+        // Tiles 1-127 (tile 0 is empty) whose every pixel is see-through. alpha: a pixel's alpha, 0-255
+        public static int clearTiles(int width, int height, System.Func<int, int, int> alpha)
+        {
+            const int SIZE = 24, ACROSS = TILESET_WIDTH / SIZE, DOWN = TILESET_HEIGHT / SIZE;
+            if (width < TILESET_WIDTH || height < TILESET_HEIGHT) { return 0; }
+            int count = 0;
+            for (int tile = 1; tile < ACROSS * DOWN; tile++)
+            {
+                int left = tile % ACROSS * SIZE, top = tile / ACROSS * SIZE;
+                bool clear = true;
+                for (int y = top; y < top + SIZE && clear; y++)
+                {
+                    for (int x = left; x < left + SIZE && clear; x++) { clear = alpha(x, y) == 0; }
+                }
+                if (clear) { count++; }
+            }
+            return count;
         }
 
         // A PNG's width and height from its first 24 bytes, null when it isn't one

@@ -103,13 +103,14 @@ Script panel (Script > at the right of the menu bar):
   so all eight fit
 - Tabs (KS+'s, every key the game reads):
   Sign: A-C, pages 1-5, shift and trigger pages, title, subtitle
-  Warp: the four warps, flag warps A B C All
+  Warp: the four warps, flag warps A B C All; Lands shows each warp's screen (dimmed when empty), click goes there
   Shift, Trig: A-C, every key
   Misc: tint, tint clear, tint ink, attach, overlay; shown on the map, shown as, map colour
   Cut: this screen's win scene; any cutscene's music and fade colour; song loops
   World: name, author, description, size, no map, difficulties, categories, format, character, Juni's clothes and skin,
     sign/title/subtitle fonts, power and coin images, artifact images; KS+'s AmbiFade(A/B)=Slow and HoloLimit=True
-    (YKnytt's game reads neither yet)
+    (the game reads both since 2026-11-29: Slow fades ambiance over 5 s instead of 1.25 s, a guess as KS+ doesn't
+    document it; HoloLimit lets holograms deploy only while Juni touches 0:48, which otherwise does nothing)
   CO: custom objects in bank 255 and 254: image, frame size, offset, the stock object it acts like, animation
     frames, loop, repeat, speed, colour, harmless
 - Options > Follow the script cursor: moving the text cursor (click or keys) goes to that screen and shows the
@@ -133,7 +134,7 @@ Script panel (Script > at the right of the menu bar):
   it, on an object layer. Warp has none: warps aren't objects
 - The forms' helpers refresh once a frame (every form sends Shown), from one parse of the text per change
   (scriptIni: World.ini can be megabytes)
-- KS+ helpers not done: warp targets shown as screens
+- Warp targets shown as screens: the Warp form's Lands column (KnyttWarp.landing)
 - Scripts later could reuse IniForm for values they declare per screen
 
 Canvas (KS+'s buttons, remembered in settings.ini [Editor]):
@@ -193,8 +194,9 @@ Checking (covers what KS+ checks; KnyttCheck in yknyttlib, WorldFiles in the edi
 - Original KS levels: each KS+ object ("Object 0:38 needs KS+", by screen) and each KS+ option (Slow A/B, Holo limit)
 - Test > Check the level lists everything; a save does too when there's something. Click a line: a screen problem
   goes to the next screen with it after this one (the list says when this one has it too), a level one opens
-  its World field. KS+'s "fully transparent tiles" check
-  is not done
+  its World field
+- A level tileset with fully transparent tiles (1-127; tile 0 is empty), as KS+ warns: "Tileset A 2 has 1 fully
+  transparent tile". The Manor's own Tileset 2 has one
 - Says "problems", never "KS+ would warn": YKnytt is the editor now
 - WorldFiles keeps its answers; it's renewed on load and after each save
 

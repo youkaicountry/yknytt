@@ -1221,7 +1221,7 @@ size_flags_horizontal = 3
 size_flags_horizontal = 3
 custom_constants/vseparation = 4
 custom_constants/hseparation = 6
-columns = 3
+columns = 4
 
 [node name="Empty" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
 rect_min_size = Vector2( 76, 0 )
@@ -1229,11 +1229,15 @@ text = ""
 
 [node name="XLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
 custom_colors/font_color = Color( 0.45, 0.45, 0.5, 1 )
-text = "Screens across"
+text = "Across"
 
 [node name="YLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
 custom_colors/font_color = Color( 0.45, 0.45, 0.5, 1 )
-text = "Screens down"
+text = "Down"
+
+[node name="LandsLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
+custom_colors/font_color = Color( 0.45, 0.45, 0.5, 1 )
+text = "Lands"
 
 [node name="UpLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
 text = "Up"
@@ -1254,6 +1258,13 @@ placeholder_alpha = 0.4
 script = ExtResource( 14 )
 Key = "WarpY(U)"
 
+[node name="WarpUpLands" type="Button" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
+unique_name_in_owner = true
+rect_min_size = Vector2( 72, 0 )
+focus_mode = 0
+flat = true
+align = 0
+
 [node name="DownLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
 text = "Down"
 
@@ -1272,6 +1283,13 @@ placeholder_text = "no warp"
 placeholder_alpha = 0.4
 script = ExtResource( 14 )
 Key = "WarpY(D)"
+
+[node name="WarpDownLands" type="Button" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
+unique_name_in_owner = true
+rect_min_size = Vector2( 72, 0 )
+focus_mode = 0
+flat = true
+align = 0
 
 [node name="LeftLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
 text = "Left"
@@ -1292,6 +1310,13 @@ placeholder_alpha = 0.4
 script = ExtResource( 14 )
 Key = "WarpY(L)"
 
+[node name="WarpLeftLands" type="Button" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
+unique_name_in_owner = true
+rect_min_size = Vector2( 72, 0 )
+focus_mode = 0
+flat = true
+align = 0
+
 [node name="RightLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
 text = "Right"
 
@@ -1310,6 +1335,13 @@ placeholder_text = "no warp"
 placeholder_alpha = 0.4
 script = ExtResource( 14 )
 Key = "WarpY(R)"
+
+[node name="WarpRightLands" type="Button" parent="Script/Forms/Warp/Scroll/Pad/Rows/Warps"]
+unique_name_in_owner = true
+rect_min_size = Vector2( 72, 0 )
+focus_mode = 0
+flat = true
+align = 0
 
 [node name="FlagHeading" type="HBoxContainer" parent="Script/Forms/Warp/Scroll/Pad/Rows"]
 custom_constants/separation = 6
@@ -1439,6 +1471,16 @@ flat = true
 script = ExtResource( 37 )
 List = "artifact"
 Field = NodePath("..")
+
+[node name="FlagLandsLabel" type="Label" parent="Script/Forms/Warp/Scroll/Pad/Rows/FlagFields"]
+text = "Lands"
+
+[node name="WarpFlagLands" type="Button" parent="Script/Forms/Warp/Scroll/Pad/Rows/FlagFields"]
+unique_name_in_owner = true
+rect_min_size = Vector2( 72, 0 )
+focus_mode = 0
+flat = true
+align = 0
 
 [node name="Shift" type="Control" parent="Script/Forms"]
 script = ExtResource( 13 )
@@ -3539,6 +3581,11 @@ script = ExtResource( 40 )
 [connection signal="Done" from="Script/Forms/Warp" to="." method="_on_Form_Done"]
 [connection signal="Focused" from="Script/Forms/Warp" to="." method="_on_Form_Focused"]
 [connection signal="Shown" from="Script/Forms/Warp" to="." method="_on_Form_Shown"]
+[connection signal="pressed" from="Script/Forms/Warp/Scroll/Pad/Rows/Warps/WarpUpLands" to="." method="_on_WarpLands_pressed" binds= [ "Up" ]]
+[connection signal="pressed" from="Script/Forms/Warp/Scroll/Pad/Rows/Warps/WarpDownLands" to="." method="_on_WarpLands_pressed" binds= [ "Down" ]]
+[connection signal="pressed" from="Script/Forms/Warp/Scroll/Pad/Rows/Warps/WarpLeftLands" to="." method="_on_WarpLands_pressed" binds= [ "Left" ]]
+[connection signal="pressed" from="Script/Forms/Warp/Scroll/Pad/Rows/Warps/WarpRightLands" to="." method="_on_WarpLands_pressed" binds= [ "Right" ]]
+[connection signal="pressed" from="Script/Forms/Warp/Scroll/Pad/Rows/FlagFields/WarpFlagLands" to="." method="_on_WarpLands_pressed" binds= [ "Flag" ]]
 [connection signal="Edited" from="Script/Forms/Shift" to="." method="_on_Form_Edited"]
 [connection signal="Done" from="Script/Forms/Shift" to="." method="_on_Form_Done"]
 [connection signal="Focused" from="Script/Forms/Shift" to="." method="_on_Form_Focused"]

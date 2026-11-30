@@ -1,12 +1,8 @@
 using Godot;
 
+// KS+ 0:48: with HoloLimit=True in World.ini, holograms only deploy while Juni touches one. Without it, nothing
 public class AllowHologram : GDKnyttBaseObject
 {
-    public override void _Ready()
-    {
-        GDArea.BlockHologram = true;
-    }
-
     public void _on_Area2D_body_entered(Node body)
     {
         if (!(body is Juni juni)) { return; }

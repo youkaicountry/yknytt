@@ -17,6 +17,11 @@ public class GDKnyttAmbiChannel : Node
     }
 
     bool has_custom_volume;
+
+    public bool SlowFade
+    {
+        set { track1.FadeSpeed = track2.FadeSpeed = value ? GDKnyttAmbiTrack.SLOW_FADE : GDKnyttAmbiTrack.NORMAL_FADE; }
+    }
     public float Volume;
 
     public override void _Ready()

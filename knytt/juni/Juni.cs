@@ -253,7 +253,7 @@ public class Juni : KinematicBody2D
 
     public Godot.Vector2 ApparentPosition => (Hologram == null) ? GlobalPosition : Hologram.GlobalPosition; 
     public bool CanDeployHologram => ((CurrentState is IdleState) || (CurrentState is WalkRunState)) &&
-                                     !(GDArea.BlockHologram && !InHologramPlace);
+                                     !(Game.GDWorld.KWorld.Info.HoloLimit && !InHologramPlace);
 
     public Node2D Hologram { get; private set; }
 

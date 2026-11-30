@@ -10,6 +10,7 @@ public class WorldFiles : KnyttFiles
     private readonly Dictionary<string, bool> in_level = new Dictionary<string, bool>();
     private readonly Dictionary<string, bool> in_game = new Dictionary<string, bool>();
     private readonly Dictionary<string, (int, int)?> sizes = new Dictionary<string, (int, int)?>();
+    private readonly Dictionary<string, int> clear_tiles = new Dictionary<string, int>();
 
     public WorldFiles(KnyttWorld world)
     {
@@ -32,5 +33,21 @@ public class WorldFiles : KnyttFiles
     {
         if (!sizes.ContainsKey(path)) { sizes[path] = KnyttCheck.pngSize(world.getWorldData(path)); }
         return sizes[path];
+    }
+
+    public int clearTiles(string path)
+    {
+        if (!clear_tiles.ContainsKey(path)) { clear_tiles[path] = countClearTiles(world.getWorldData(path)); }
+        return clear_tiles[path];
+    }
+
+    private static int countClearTiles(byte[] data)
+    {
+        var image = new Image();
+        if (data == null || image.LoadPngFromBuffer(data) != Error.Ok || image.DetectAlpha() == Image.AlphaMode.None) { return 0; }
+        image.Lock();
+        int count = KnyttCheck.clearTiles(image.GetWidth(), image.GetHeight(), (x, y) => (int)(image.GetPixel(x, y).a * 255));
+        image.Unlock();
+        return count;
     }
 }

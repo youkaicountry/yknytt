@@ -349,6 +349,8 @@ public class GDKnyttGame : Node2D
     {
         // Audio
         this.MusicChannel.setTrack(CurrentArea.PlayNoMusic ? 0 : CurrentArea.Area.Song);
+        this.AmbianceChannel1.SlowFade = GDWorld.KWorld.Info.SlowAmbianceA;
+        this.AmbianceChannel2.SlowFade = GDWorld.KWorld.Info.SlowAmbianceB;
         this.AmbianceChannel1.setTrack(CurrentArea.Area.AtmosphereA, CurrentArea.Ambiance1CustomVolume);
         this.AmbianceChannel2.setTrack(CurrentArea.Area.AtmosphereB, CurrentArea.Ambiance2CustomVolume);
 
